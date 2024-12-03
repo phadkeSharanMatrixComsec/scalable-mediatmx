@@ -63,6 +63,8 @@ namespace Application
         {
             services.AddScoped<IDeviceService, DeviceService>();
             services.AddScoped<IComponentService, ComponentService>();
+            services.AddScoped<IDockerSwarmService, DockerSwarmService>();
+            services.AddScoped<IMediamtxService, MediamtxService>();
         }
 
         #endregion

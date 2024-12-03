@@ -16,14 +16,16 @@ namespace Presantation.Controllers
         #region Declaration
 
         private readonly IDeviceService deviceService;
+        private readonly IMediamtxService _mediamtxService;
 
         #endregion
 
         #region Ctor
 
-        public DeviceLiveViewController(IDeviceService _deviceService)
+        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService)
         {
             deviceService = _deviceService;
+            _mediamtxService = mediamtxService;
         }
 
         #endregion
@@ -69,6 +71,20 @@ namespace Presantation.Controllers
                 response.Message = "Invalid data.";
                 return BadRequest(response);
             }
+        }
+
+        [HttpGet("path")]
+        public async Task<IActionResult> AddStream(string name, string source)
+        {
+            var result = await _mediamtxService.AddPathAsync(name, source, "username", "password");
+            return result ? Ok() : BadRequest();
+        }
+
+        [HttpDelete("path")]
+        public async Task<IActionResult> DeletePath(string name)
+        {
+            var result = await _mediamtxService.RemovePathAsync(name);
+            return result ? Ok() : BadRequest();
         }
 
         #endregion

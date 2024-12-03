@@ -1,0 +1,26 @@
+
+# CPU
+container_cpu_usage_seconds_total{name="monitoring_node-exporter.oqdu3rppvo4n6hu7q8to2v05g.b1qamhbiaceb38w6fa7k8fpza"}
+
+
+count(node_cpu_seconds_total{mode="idle"})
+
+
+
+# Average CPU percentage
+sum(rate(container_cpu_usage_seconds_total{name="monitoring_node-exporter.oqdu3rppvo4n6hu7q8to2v05g.b1qamhbiaceb38w6fa7k8fpza"}[5m])) / sum(machine_cpu_cores) * 100
+sum(rate(container_cpu_usage_seconds_total{name="monitoring_visualizer.oqdu3rppvo4n6hu7q8to2v05g.aig7ujbbfwmrzwv4x0ubq672m"}[5m])) / sum(machine_cpu_cores) * 100
+
+
+# Memory
+
+container_memory_usage_bytes{name="monitoring_node-exporter.oqdu3rppvo4n6hu7q8to2v05g.b1qamhbiaceb38w6fa7k8fpza"}[1m]
+
+# Average memory percentage
+(sum(container_memory_usage_bytes{name="monitoring_node-exporter.oqdu3rppvo4n6hu7q8to2v05g.b1qamhbiaceb38w6fa7k8fpza"}) / sum(node_memory_MemTotal_bytes)) * 100
+
+
+
+
+# Label Nodes
+docker node update --label-add name=node2 600000-115  
