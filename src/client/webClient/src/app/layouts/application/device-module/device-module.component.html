@@ -1,0 +1,25 @@
+<div class="container animate-fade">
+  <div class="header-actions">
+    <div class="flex items-center gap-4">
+      <button mat-icon-button color="primary" (click)="goBack()" class="back-button" matTooltip="Go Back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1 class="page-title">Device Management</h1>
+    </div>
+    
+    <div class="action-buttons">
+      <button mat-raised-button color="primary" [routerLink]="['/deviceManagement/addDevice']" class="add-button d-flex">
+        <mat-icon>add</mat-icon>
+        <span>Add Device</span>
+      </button>
+      <button mat-raised-button color="primary" [routerLink]="['/deviceManagement/viewDevice']" class="view-button d-flex">
+        <mat-icon>devices</mat-icon>
+        View Devices
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area animate-fade">
+    <router-outlet></router-outlet>
+  </div>
+</div>

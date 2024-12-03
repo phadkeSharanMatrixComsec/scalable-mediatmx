@@ -1,0 +1,150 @@
+<div class="page-container">
+  <div class="form-container animate-fade">
+    <form #customStylesForm="ngForm" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
+      <mat-card class="form-card">
+        <div class="form-header">
+          <div class="header-content">
+            <mat-icon class="header-icon">add_circle</mat-icon>
+            <div class="header-text">
+              <h1>Add New Device</h1>
+              <p class="subtitle">Configure your device settings below</p>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+        </div>
+
+        <div class="form-sections">
+          <!-- Basic Information Section -->
+          <div class="form-section">
+            <h2 class="section-title">Basic Information</h2>
+            <div class="form-grid">
+              <mat-form-field class="full-width">
+                <mat-label>Device Name</mat-label>
+                <input matInput 
+                       placeholder="Enter a unique device name" 
+                       name="deviceName" 
+                       [(ngModel)]="deviceForm.Name" 
+                       required>
+                <mat-icon matPrefix>device_hub</mat-icon>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.Name">
+                  Device name is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>Device Type</mat-label>
+                <mat-select name="deviceType" [(ngModel)]="deviceForm.Type" required>
+                  <mat-option *ngFor="let type of deviceTypes" [value]="type.value">
+                    {{type.description}}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>category</mat-icon>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.Type">
+                  Device type is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Network Configuration Section -->
+          <div class="form-section">
+            <h2 class="section-title">Network Configuration</h2>
+            <div class="form-grid">
+              <mat-form-field>
+                <mat-label>IP Address</mat-label>
+                <input matInput 
+                       placeholder="e.g., 192.168.1.100" 
+                       name="ipAddress" 
+                       [(ngModel)]="deviceForm.Address" 
+                       required>
+                <mat-icon matPrefix>router</mat-icon>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.Address">
+                  IP address is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>HTTP Port</mat-label>
+                <input matInput 
+                       type="number" 
+                       placeholder="e.g., 80" 
+                       name="httpPort" 
+                       [(ngModel)]="deviceForm.HttpPort" 
+                       required>
+                <mat-icon matPrefix>http</mat-icon>
+                <mat-hint>Default: 80</mat-hint>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.HttpPort">
+                  HTTP port is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>RTSP Port</mat-label>
+                <input matInput 
+                       type="number" 
+                       placeholder="e.g., 554" 
+                       name="rtspPort" 
+                       [(ngModel)]="deviceForm.RtspPort" 
+                       required>
+                <mat-icon matPrefix>settings_input_antenna</mat-icon>
+                <mat-hint>Default: 554</mat-hint>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.RtspPort">
+                  RTSP port is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Authentication Section -->
+          <div class="form-section">
+            <h2 class="section-title">Authentication</h2>
+            <div class="form-grid">
+              <mat-form-field>
+                <mat-label>Username</mat-label>
+                <input matInput 
+                       placeholder="Enter device username" 
+                       name="deviceUsername" 
+                       [(ngModel)]="deviceForm.UserName" 
+                       required>
+                <mat-icon matPrefix>person</mat-icon>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.UserName">
+                  Username is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>Password</mat-label>
+                <input matInput 
+                       [type]="hidePassword ? 'password' : 'text'" 
+                       placeholder="Enter device password" 
+                       name="devicePassword" 
+                       [(ngModel)]="deviceForm.Password" 
+                       required>
+                <mat-icon matPrefix>lock</mat-icon>
+                <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+                  <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                </button>
+                <mat-error *ngIf="customStylesForm.submitted && !deviceForm.Password">
+                  Password is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <mat-divider class="form-divider"></mat-divider>
+
+        <div class="form-actions">
+          <button mat-stroked-button type="button" color="primary" (click)="goBack()" class="back-button">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Devices
+          </button>
+          <button mat-raised-button type="submit" color="primary" class="save-button">
+            <mat-icon>save</mat-icon>
+            Save Device
+          </button>
+        </div>
+      </mat-card>
+    </form>
+  </div>
+</div>

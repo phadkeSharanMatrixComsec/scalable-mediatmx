@@ -1,0 +1,6 @@
+@Presantation_HostAddress = http://localhost:5092
+
+GET {{Presantation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,60 @@
+<div class="container">
+  <mat-card class="player-card">
+    <mat-card-header>
+      <mat-card-title>Live Stream Player</mat-card-title>
+      <mat-card-subtitle>View live stream from your device</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="url-input-section">
+        <mat-form-field class="full-width">
+          <mat-label>RTSP URL</mat-label>
+          <input matInput 
+                 [(ngModel)]="rtspURL" 
+                 placeholder="rtsp://username:password@ip:port/stream"
+                 [disabled]="loading">
+          <mat-icon matPrefix>link</mat-icon>
+          <button mat-icon-button matSuffix 
+                  (click)="updateStream()" 
+                  [disabled]="loading || !rtspURL"
+                  matTooltip="Start Stream">
+            <mat-icon>play_circle</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+
+      <div class="stream-container" *ngIf="!loading">
+        <div *ngIf="streamActive && webRTCUrl" class="video-player">
+          <iframe [src]="webRTCUrl" 
+                  frameborder="0" 
+                  scrolling="no" 
+                  allowfullscreen>
+          </iframe>
+        </div>
+        <div *ngIf="!streamActive || !webRTCUrl" class="no-stream">
+          <mat-icon>videocam_off</mat-icon>
+          <p>No active stream</p>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="loading-container">
+        <mat-icon class="spin">sync</mat-icon>
+        <p>Starting stream...</p>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-stroked-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Devices
+      </button>
+      <button mat-raised-button 
+              color="warn" 
+              (click)="stopStream()" 
+              [disabled]="!streamActive">
+        <mat-icon>stop</mat-icon>
+        Stop Stream
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

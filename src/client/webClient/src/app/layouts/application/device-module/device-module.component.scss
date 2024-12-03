@@ -1,0 +1,80 @@
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--surface-color);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+
+  .back-button {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+      transform: translateX(-2px);
+    }
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+
+    button {
+      min-width: 140px;
+      
+      &.add-button {
+        background-color: var(--success-color);
+      }
+
+      &.view-button {
+        background-color: var(--primary-color);
+      }
+
+      mat-icon {
+        margin-right: 0.5rem;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+  }
+}
+
+.content-area {
+  background: var(--surface-color);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  min-height: calc(100vh - 200px);
+  border: 1px solid var(--border-color);
+  
+  &:empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &::after {
+      content: 'Select an action to get started';
+      color: var(--text-secondary);
+      font-size: 1.125rem;
+    }
+  }
+}
+
+.d-flex {
+  display: flex;
+  align-items: center;
+}
