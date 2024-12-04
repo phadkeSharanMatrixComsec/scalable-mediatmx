@@ -8,11 +8,23 @@ services:
     ports:
       - "5092:8080"
     environment:
+    
       - ASPNETCORE_ENVIRONMENT=Development
+      - REDIS_CONNECTION=redis:6379
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - redis
     restart: unless-stopped
 
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
 
   postgres:
     image: postgres:latest
@@ -26,6 +38,27 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+
+  mediamtx:
+    container_name: mediamtx
+    image: bluenviron/mediamtx
+    environment:
+      MTX_API: yes
+      MTX_PROTOCOLS: tcp
+      MTX_WEBRTCADDITIONALHOSTS: 192.168.27.79
+    ports:
+      - 9997:9997
+      - "8554:8554"
+      - "1935:1935"
+      - "8888:8888"
+      - "8889:8889"
+      - "8890:8890/udp"
+      - "8189:8189/udp"
+    volumes:
+      - "./mediamtx.yml:/mediamtx.yml"
+
 volumes:
   postgres_data:
+    driver: local
+  redis_data:
     driver: local

@@ -5,6 +5,7 @@ using Domain.Interfaces;
 using Infrastructure;
 using Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 
 namespace Application
 {
@@ -24,6 +25,13 @@ namespace Application
         /// <param name="services"></param>
         public static IServiceCollection DependencyInject(this IServiceCollection services, string connectionString)
         {
+
+            // Add Redis
+            services.AddSingleton<IConnectionMultiplexer>(sp => 
+                ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? "redis:6379"));
+
+            services.AddSingleton<IRedisService, RedisService>();
+
             InfraCommon.RegisterDbContext(services, connectionString);
             InjectMapper(services);
             InjectRepository(services);
@@ -61,6 +69,7 @@ namespace Application
         /// <param name="services"></param>
         private static void InjectService(IServiceCollection services)
         {
+
             services.AddScoped<IDeviceService, DeviceService>();
             services.AddScoped<IComponentService, ComponentService>();
             services.AddScoped<IDockerSwarmService, DockerSwarmService>();
