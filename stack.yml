@@ -129,7 +129,7 @@ services:
       - media
 
   mediamanager:
-    image: mediamanager
+    image: mediamanager:latest
     deploy:
       replicas: 1
       placement:

@@ -65,6 +65,7 @@ namespace Application
             services.AddScoped<IComponentService, ComponentService>();
             services.AddScoped<IDockerSwarmService, DockerSwarmService>();
             services.AddScoped<IMediamtxService, MediamtxService>();
+            services.AddScoped<IPrometheusService, PrometheusService>();
         }
 
         #endregion

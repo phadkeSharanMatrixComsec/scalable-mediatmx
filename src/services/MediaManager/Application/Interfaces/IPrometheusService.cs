@@ -1,0 +1,10 @@
+using System;
+
+namespace Application.Interfaces;
+
+public interface IPrometheusService
+{
+    public Task<string> QueryAsync(string query);
+    public Task<string> QueryRangeAsync(string query, DateTime start, DateTime end, TimeSpan step);
+
+}

@@ -1,4 +1,5 @@
-﻿using Application.DTOs;
+﻿using System.Diagnostics;
+using Application.DTOs;
 using Application.Interfaces;
 using Application.Services;
 using Lib.Enums;
@@ -17,15 +18,17 @@ namespace Presantation.Controllers
 
         private readonly IDeviceService deviceService;
         private readonly IMediamtxService _mediamtxService;
+        private readonly IPrometheusService _prometheusService;
 
         #endregion
 
         #region Ctor
 
-        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService)
+        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService, IPrometheusService prometheusService)
         {
             deviceService = _deviceService;
             _mediamtxService = mediamtxService;
+            _prometheusService = prometheusService;
         }
 
         #endregion
@@ -85,6 +88,12 @@ namespace Presantation.Controllers
         {
             var result = await _mediamtxService.RemovePathAsync(name);
             return result ? Ok() : BadRequest();
+        }
+
+        [HttpGet("prom")]
+        public async Task<string> Query(string query)
+        {
+            return await _prometheusService.QueryAsync(query);
         }
 
         #endregion
