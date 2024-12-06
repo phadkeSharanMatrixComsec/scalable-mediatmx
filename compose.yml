@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mediamanager
+    image: mediamanager:latest
     container_name: mediamanager
     ports:
       - "5092:8080"
@@ -56,7 +56,7 @@ services:
       - "8890:8890/udp"
       - "8189:8189/udp"
     volumes:
-      - "./mediamtx.yml:/mediamtx.yml"
+      - "./deploy/dockerSwarm/mediamtx.yml:/mediamtx.yml"
 
 volumes:
   postgres_data:
