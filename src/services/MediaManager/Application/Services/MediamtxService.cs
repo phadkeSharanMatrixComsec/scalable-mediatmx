@@ -10,20 +10,18 @@ namespace Application.Services
     public class MediamtxService : IMediamtxService
     {
         private readonly HttpClient _httpClient;
-        private readonly string _apiBaseUrl;
 
         public MediamtxService(IConfiguration configuration, HttpClient httpClient)
         {
             _httpClient = httpClient;
-            _apiBaseUrl = configuration["Mediamtx:ApiUrl"] ?? "http://mediamtx:9997";
         }
 
-        public async Task<bool> AddPathAsync(string pathName, string source, string publishUser, string publishPass)
+        public async Task<bool> AddPathAsync(string pathName, string source, string mediamtxbaseUrl)
         {
-            var pathConfig = new PathConfig
+            var pathConfig = new
             {
-                Name = pathName,
-                Source = source
+                name = pathName,
+                source
             };
 
             var content = new StringContent(
@@ -31,24 +29,26 @@ namespace Application.Services
                 Encoding.UTF8,  
                 "application/json");
 
+            // var jsonContent = new StringContent(JsonSerializer.Serialize(content), Encoding.UTF8, "application/json");
+
             var response = await _httpClient.PostAsync(
-                $"{_apiBaseUrl}/v3/config/paths/add/{pathName}",
+                $"{mediamtxbaseUrl}/v3/config/paths/add/{pathName}",
                 content);
 
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> RemovePathAsync(string pathName)
+        public async Task<bool> RemovePathAsync(string pathName, string mediamtxbaseUrl)
         {
             var response = await _httpClient.DeleteAsync(
-                $"{_apiBaseUrl}/v3/config/paths/delete/{pathName}");
+                $"{mediamtxbaseUrl}/v3/config/paths/delete/{pathName}");
 
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<Dictionary<string, PathConfig>> GetPathsAsync()
+        public async Task<Dictionary<string, PathConfig>> GetPathsAsync(string mediamtxbaseUrl)
         {
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/v3/config/paths");
+            var response = await _httpClient.GetAsync($"{mediamtxbaseUrl}/v3/config/paths");
             
             if (!response.IsSuccessStatusCode)
                 return new Dictionary<string, PathConfig>();
@@ -58,6 +58,4 @@ namespace Application.Services
                    ?? new Dictionary<string, PathConfig>();
         }
     }
-
-
 }

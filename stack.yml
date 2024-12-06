@@ -128,20 +128,20 @@ services:
     networks:
       - media
 
-  mediamanager:
-    image: mediamanager:latest
-    deploy:
-      replicas: 1
-      placement:
-        constraints: [node.role == manager]
-    ports:
-      - "5092:8080"
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - media
+  # mediamanager:
+  #   image: mediamanager:latest
+  #   deploy:
+  #     replicas: 1
+  #     placement:
+  #       constraints: [node.role == manager]
+  #   ports:
+  #     - "5092:8080"
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   networks:
+  #     - media
 
   postgres:
     image: postgres:latest
@@ -160,6 +160,15 @@ services:
     networks:
       - media
 
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
 configs:
   mediamtx_config:
     file: ./mediamtx.yml
@@ -168,6 +177,7 @@ volumes:
   prometheus_data:
   grafana_data:
   postgres_data:
+  redis_data:
 
 networks:
   media:

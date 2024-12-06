@@ -2,9 +2,9 @@ namespace Application.Interfaces;
 
 public interface IMediamtxService
 {
-    Task<bool> AddPathAsync(string pathName, string source, string publishUser, string publishPass);
-    Task<bool> RemovePathAsync(string pathName);
-    Task<Dictionary<string, PathConfig>> GetPathsAsync();
+    Task<bool> AddPathAsync(string pathName, string source, string mediamtxbaseUrl);
+    Task<bool> RemovePathAsync(string pathName, string mediamtxbaseUrl);
+    Task<Dictionary<string, PathConfig>> GetPathsAsync(string mediamtxbaseUrl);
 }
 
 

@@ -24,3 +24,6 @@ container_memory_usage_bytes{name="monitoring_node-exporter.oqdu3rppvo4n6hu7q8to
 
 # Label Nodes
 docker node update --label-add name=node2 600000-115  
+
+
+scalar(avg_over_time(container_memory_usage_bytes{name="media_mediamtx.oqdu3rppvo4n6hu7q8to2v05g.jstw7tb7qlvm3o2th15g11pyb"}[5m]))

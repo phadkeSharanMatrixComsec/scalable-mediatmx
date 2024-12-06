@@ -20,15 +20,18 @@ namespace Presantation.Controllers
         private readonly IMediamtxService _mediamtxService;
         private readonly IPrometheusService _prometheusService;
 
+        private readonly IStreamManager _streamManager;
+
         #endregion
 
         #region Ctor
 
-        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService, IPrometheusService prometheusService)
+        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService, IPrometheusService prometheusService, IStreamManager streamManager)
         {
             deviceService = _deviceService;
             _mediamtxService = mediamtxService;
             _prometheusService = prometheusService;
+            _streamManager = streamManager;
         }
 
         #endregion
@@ -37,16 +40,18 @@ namespace Presantation.Controllers
         #region Actions
 
         [HttpGet("start")]
-        public IActionResult StartLiveView([FromQuery] string? rtspURL)
+        public async Task<IActionResult> StartLiveView([FromQuery] string? rtspURL)
         {
             DataModel<string> response = new DataModel<string>() { Data = string.Empty };
 
-            try
-            {
+            // try
+            // {
                 if (!string.IsNullOrEmpty(rtspURL))
                 {
                     // To DO
-                    response.Data = "http://192.168.27.79:8889/cam1/";
+
+                    var liveurl = await _streamManager.AssignRtspToMediamtx(rtspURL.Trim());
+                    response.Data = liveurl;
 
                     if (!string.IsNullOrEmpty(response.Data))
                     {
@@ -67,26 +72,28 @@ namespace Presantation.Controllers
                     response.Message = "rtsp url not found.";
                     return NotFound(response);
                 }
-            }
-            catch (Exception)
-            {
-                response.Status = HttpStatusCode.BadRequest;
-                response.Message = "Invalid data.";
-                return BadRequest(response);
-            }
+            // }
+            // catch (Exception)
+            // {
+            //     response.Status = HttpStatusCode.BadRequest;
+            //     response.Message = "Invalid data.";
+            //     return BadRequest(response);
+            // }
         }
 
         [HttpGet("path")]
         public async Task<IActionResult> AddStream(string name, string source)
         {
-            var result = await _mediamtxService.AddPathAsync(name, source, "username", "password");
+            string mediamtxbaseUrl = "http://mediamtx:9997";
+            var result = await _mediamtxService.AddPathAsync(name, source, mediamtxbaseUrl);
             return result ? Ok() : BadRequest();
         }
 
         [HttpDelete("path")]
         public async Task<IActionResult> DeletePath(string name)
         {
-            var result = await _mediamtxService.RemovePathAsync(name);
+            string mediamtxbaseUrl = "http://mediamtx:9997";
+            var result = await _mediamtxService.RemovePathAsync(name, mediamtxbaseUrl);
             return result ? Ok() : BadRequest();
         }
 

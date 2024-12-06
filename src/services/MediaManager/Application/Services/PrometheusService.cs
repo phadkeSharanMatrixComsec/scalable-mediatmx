@@ -11,7 +11,7 @@ public class PrometheusService : IPrometheusService
     public PrometheusService(HttpClient httpClient) 
     {
         _httpClient = httpClient;
-        _httpClient.BaseAddress = new Uri("http://prometheus:9090");
+        _httpClient.BaseAddress = new Uri("http://localhost:9090");
     }
 
     public async Task<string> QueryAsync(string query)  
@@ -35,4 +35,19 @@ public class PrometheusService : IPrometheusService
         var content = await response.Content.ReadAsStringAsync();
         return content; // Raw JSON response
     }
+
+    public string BuildContainerCPUQuery(string serviceName, string nodeId, string taskId)
+    {
+        string name = $"{serviceName}.{nodeId}.{taskId}";
+        return $"sum(rate(container_cpu_usage_seconds_total{{name=\"{name}\"}}[5m])) / sum(machine_cpu_cores) * 100";
+    }
+
+    public string BuildContainerMemoryQuery(string serviceName, string nodeId, string taskId)
+    {
+        string name = $"{serviceName}.{nodeId}.{taskId}";
+        // return $"sum(rate(container_memory_usage_bytes{{name=\"{name}\"}}[5m])) / sum(node_memory_MemTotal_bytes) * 100";
+
+        return $"scalar(avg_over_time(container_memory_usage_bytes{{name=\"{name}\"}}[5m]))";
+    }
+
 }

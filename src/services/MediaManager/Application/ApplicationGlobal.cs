@@ -27,10 +27,10 @@ namespace Application
         {
 
             // Add Redis
-            services.AddSingleton<IConnectionMultiplexer>(sp => 
-                ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? "redis:6379"));
+            // services.AddSingleton<IConnectionMultiplexer>(sp => 
+            //     ConnectionMultiplexer.Connect("redis:6379"));
 
-            services.AddSingleton<IRedisService, RedisService>();
+            // services.AddSingleton<IRedisService, RedisService>();
 
             InfraCommon.RegisterDbContext(services, connectionString);
             InjectMapper(services);
@@ -75,6 +75,7 @@ namespace Application
             services.AddScoped<IDockerSwarmService, DockerSwarmService>();
             services.AddScoped<IMediamtxService, MediamtxService>();
             services.AddScoped<IPrometheusService, PrometheusService>();
+            services.AddScoped<IStreamManager, StreamManager>();
         }
 
         #endregion

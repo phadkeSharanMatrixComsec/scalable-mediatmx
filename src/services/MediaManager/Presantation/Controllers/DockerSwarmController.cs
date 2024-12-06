@@ -36,6 +36,15 @@ namespace Presantation.Controllers
             return Ok(nodes);
         }
 
+
+        [HttpGet("tasks")]
+        public async Task<IActionResult> GetAllTasks()
+        {
+            var tasks = await _dockerSwarmService.GetAllTasksAsync();
+            return Ok(tasks);
+        }
+
+
         [HttpGet("service/{serviceId}")]
         public async Task<IActionResult> GetServiceById(string serviceId)
         {
