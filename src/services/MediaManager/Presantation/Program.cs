@@ -32,7 +32,7 @@ namespace Presantation
             // Add controllers to the dependency injection (DI) container.
             builder.Services.AddControllers();
 
-            // builder.Services.AddSingleton<HttpClient>();
+            builder.Services.AddMemoryCache();
 
             builder.Services.AddCors(options =>
             {
@@ -63,11 +63,15 @@ namespace Presantation
                         new ClusterConfig()
                         {
                             ClusterId = "mediamtx",
+                            Destinations = new Dictionary<string, DestinationConfig>
+                            {
+                                { "default", new DestinationConfig() { Address = "http://localhost:7000"} },
+                            },
                             LoadBalancingPolicy = "MediamtxLoadbalancingPolicy"
                         },
                     ])
                     .AddCustomLoadBalancingPolicy();
-        
+
 
             // builder.Services.AddSingleton<ILoadBalancingPolicy, MediamtxLoadbalancingPolicy>();
 
