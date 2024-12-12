@@ -25,4 +25,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: phadkesharanmatrixcom/scalable-mediamtx:${{ github.sha }}
+          tags: phadkesharanmatrixcomsec/scalable-mediamtx:${{ github.sha }}
