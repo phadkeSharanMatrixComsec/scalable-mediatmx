@@ -42,12 +42,13 @@ public class DockerSwarmService : IDockerSwarmService
         }
     }
 
-    public async Task<IEnumerable<Node>> GetAllNodesAsync()
+    public async Task<List<Node>> GetAllActiveNodesAsync()
     {
         try
         {
             var nodes = await _dockerClient.Swarm.ListNodesAsync();
-            return nodes.Select(MapToNode).ToList();
+
+            return nodes.Select(MapToNode).Where(n => n.Status == "ready").ToList();
         }
         catch (Exception ex)
         {
@@ -115,7 +116,14 @@ public class DockerSwarmService : IDockerSwarmService
         }
     }
 
-    public async Task<IEnumerable<DTOs.Task>> GetTasksByServiceAsync(string serviceId)
+    public async Task<string?> GetMediamMtxServiceId()
+    {
+        var services = await _dockerClient.Swarm.ListServicesAsync();
+        var mediamtx = services.FirstOrDefault(s => s.Spec.Name == "media_mediamtx");
+        return mediamtx?.ID;
+    }
+
+    public async Task<List<DTOs.Task>> GetTasksByServiceAsync(string serviceId)
     {
         try
         {

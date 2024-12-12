@@ -75,7 +75,15 @@ namespace Application
             services.AddScoped<IDockerSwarmService, DockerSwarmService>();
             services.AddScoped<IMediamtxService, MediamtxService>();
             services.AddScoped<IPrometheusService, PrometheusService>();
-            services.AddScoped<IStreamManager, StreamManager>();
+            // services.AddScoped<IStreamManager, StreamManager>();
+            services.AddScoped<IGatewayService, GatewayService>();
+            // Configure Redis
+
+            services.AddSingleton<IRedisService, RedisService>();
+            services.AddScoped<IStateManagementService, StateManagementService>();
+
+            services.AddHttpClient<IPrometheusService, PrometheusService>();
+            services.AddHttpClient<IMediamtxService, MediamtxService>();
         }
 
         #endregion

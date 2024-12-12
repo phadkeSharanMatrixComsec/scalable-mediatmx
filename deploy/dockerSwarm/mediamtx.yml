@@ -701,8 +701,8 @@ pathDefaults:
 # for example "~^prefix" will match all paths that start with "prefix".
 paths:
   # example:
-  # my_camera:
-  #   source: rtsp://admin:admin@192.168.111.49:554/unicaststream/1 
+  my_camera:
+    source: rtsp://admin:admin@192.168.111.49:554/unicaststream/1 
 
   # Settings under path "all_others" are applied to all paths that
   # do not match another entry.

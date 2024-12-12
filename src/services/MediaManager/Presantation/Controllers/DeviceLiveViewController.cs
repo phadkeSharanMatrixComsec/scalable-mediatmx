@@ -18,20 +18,21 @@ namespace Presantation.Controllers
 
         private readonly IDeviceService deviceService;
         private readonly IMediamtxService _mediamtxService;
-        private readonly IPrometheusService _prometheusService;
+        // private readonly IPrometheusService _prometheusService;
 
-        private readonly IStreamManager _streamManager;
-
+        private readonly IStateManagementService _stateManagementService;
         #endregion
 
         #region Ctor
 
-        public DeviceLiveViewController(IDeviceService _deviceService, IMediamtxService mediamtxService, IPrometheusService prometheusService, IStreamManager streamManager)
+        public DeviceLiveViewController(IDeviceService _deviceService, 
+            IMediamtxService mediamtxService, 
+            IStateManagementService stateManagementService)
         {
             deviceService = _deviceService;
             _mediamtxService = mediamtxService;
-            _prometheusService = prometheusService;
-            _streamManager = streamManager;
+            // _prometheusService = prometheusService;
+            _stateManagementService = stateManagementService;
         }
 
         #endregion
@@ -50,7 +51,7 @@ namespace Presantation.Controllers
                 {
                     // To DO
 
-                    var liveurl = await _streamManager.AssignRtspToMediamtx(rtspURL.Trim());
+                    var liveurl = await _stateManagementService.AddStream(rtspURL.Trim());
                     response.Data = liveurl;
 
                     if (!string.IsNullOrEmpty(response.Data))
@@ -97,11 +98,11 @@ namespace Presantation.Controllers
             return result ? Ok() : BadRequest();
         }
 
-        [HttpGet("prom")]
-        public async Task<string> Query(string query)
-        {
-            return await _prometheusService.QueryAsync(query);
-        }
+        // [HttpGet("prom")]
+        // public async Task<string> Query(string query)
+        // {
+        //     return await _prometheusService.QueryAsync(query);
+        // }
 
         #endregion
     }

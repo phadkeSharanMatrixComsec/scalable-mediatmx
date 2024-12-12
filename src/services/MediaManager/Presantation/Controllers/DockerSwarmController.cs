@@ -32,7 +32,7 @@ namespace Presantation.Controllers
         [HttpGet("nodes")]
         public async Task<IActionResult> GetAllNodes()
         {
-            var nodes = await _dockerSwarmService.GetAllNodesAsync();
+            var nodes = await _dockerSwarmService.GetAllActiveNodesAsync();
             return Ok(nodes);
         }
 

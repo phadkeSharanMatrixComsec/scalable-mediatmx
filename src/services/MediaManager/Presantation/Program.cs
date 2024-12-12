@@ -1,5 +1,12 @@
 using Application;
+using Application.Interfaces;
+using Application.Services;
+using Application.Services.Proxies;
+using Infrastructure.Migrations;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
+using Yarp.ReverseProxy.Configuration;
+using Yarp.ReverseProxy.LoadBalancing;
 
 namespace Presantation
 {
@@ -13,6 +20,7 @@ namespace Presantation
             ConfigureServices(builder);
             var app = builder.Build();
             ConfigureMiddleware(app);
+            InitializeApplicationState(app);
             app.Run();
         }
 
@@ -24,7 +32,7 @@ namespace Presantation
             // Add controllers to the dependency injection (DI) container.
             builder.Services.AddControllers();
 
-            builder.Services.AddHttpClient();
+            // builder.Services.AddSingleton<HttpClient>();
 
             builder.Services.AddCors(options =>
             {
@@ -33,6 +41,35 @@ namespace Presantation
                     policy.WithOrigins("*").AllowAnyHeader().AllowAnyMethod();
                 });
             });
+
+            builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+                ConnectionMultiplexer.Connect("localhost:6379"));
+
+            // Configure YARP Reverse Proxy
+            builder.Services.AddReverseProxy()
+                .LoadFromMemory(
+                    [
+                        new RouteConfig()
+                        {
+                            RouteId = "mediamtx",
+                            ClusterId = "mediamtx",
+                            Match = new RouteMatch
+                            {
+                                Path = "/{**catch-all}"
+                            }
+                        }
+                    ],
+                    [
+                        new ClusterConfig()
+                        {
+                            ClusterId = "mediamtx",
+                            LoadBalancingPolicy = "MediamtxLoadbalancingPolicy"
+                        },
+                    ])
+                    .AddCustomLoadBalancingPolicy();
+        
+
+            // builder.Services.AddSingleton<ILoadBalancingPolicy, MediamtxLoadbalancingPolicy>();
 
             if (builder.Environment.IsDevelopment())
             {
@@ -91,8 +128,24 @@ namespace Presantation
             app.UseAuthorization();
 
             app.MapControllers();
+            app.MapReverseProxy();
         }
 
+        private static void InitializeApplicationState(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var startupTask = scope.ServiceProvider.GetRequiredService<IStateManagementService>();
+            startupTask.InitializeState();
+        }
     }
 
+}
+
+public static class ReverseProxyExtensions
+{
+    public static IReverseProxyBuilder AddCustomLoadBalancingPolicy(this IReverseProxyBuilder builder)
+    {
+        builder.Services.AddSingleton<ILoadBalancingPolicy, MediamtxLoadbalancingPolicy>();
+        return builder;
+    }
 }

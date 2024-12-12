@@ -2,7 +2,7 @@
 
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-USER app
+USER root
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
@@ -30,5 +30,9 @@ RUN dotnet publish "./Presantation.csproj" -c $BUILD_CONFIGURATION -o /app/publi
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
+COPY ./company.crt /usr/local/share/ca-certificates/
+RUN apt-get update && \
+    apt-get install -y ca-certificates curl wget && \
+    update-ca-certificates
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "Presantation.dll"]

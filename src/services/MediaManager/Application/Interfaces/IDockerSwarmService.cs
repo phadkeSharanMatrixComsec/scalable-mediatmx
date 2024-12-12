@@ -8,6 +8,8 @@ namespace Application.Interfaces;
 /// </summary>
 public interface IDockerSwarmService
 {
+
+    Task<string?> GetMediamMtxServiceId();
     /// <summary>
     /// Retrieves all services in the Docker Swarm
     /// </summary>
@@ -24,7 +26,7 @@ public interface IDockerSwarmService
     /// Retrieves all nodes in the Docker Swarm
     /// </summary>
     /// <returns>List of Node</returns>
-    Task<IEnumerable<Node>> GetAllNodesAsync();
+    Task<List<Node>> GetAllActiveNodesAsync();
 
     /// <summary>
     /// Gets detailed information about a specific service
@@ -49,7 +51,7 @@ public interface IDockerSwarmService
     /// </summary>
     /// <param name="serviceId">ID of the service</param>
     /// <returns>List of Task DTOs for the specified service</returns>
-    Task<IEnumerable<DTOs.Task>> GetTasksByServiceAsync(string serviceId);
+    Task<List<DTOs.Task>> GetTasksByServiceAsync(string serviceId);
 
     /// <summary>
     /// Gets tasks running on a specific node
