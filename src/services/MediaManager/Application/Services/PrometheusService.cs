@@ -12,7 +12,7 @@ public class PrometheusService : IPrometheusService
     public PrometheusService(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _httpClient.BaseAddress = new Uri("http://localhost:9090/");
+        _httpClient.BaseAddress = new Uri("http://prometheus:9090/");
     }
 
     public async Task<string> QueryAsync(string query)

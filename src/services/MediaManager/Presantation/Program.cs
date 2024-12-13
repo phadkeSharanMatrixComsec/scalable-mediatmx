@@ -43,7 +43,7 @@ namespace Presantation
             });
 
             builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
-                ConnectionMultiplexer.Connect("localhost:6379"));
+                ConnectionMultiplexer.Connect("redis:6379"));
 
             // Configure YARP Reverse Proxy
             builder.Services.AddReverseProxy()
