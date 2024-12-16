@@ -1,0 +1,156 @@
+services:
+  prometheus:
+    image: matrix.local.registry:5000/prometheus:latest
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - media
+
+  cadvisor:
+    image: matrix.local.registry:5000/cadvisor:latest
+    deploy:
+      mode: global
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - media
+
+  node-exporter:
+    image: matrix.local.registry:5000/node-exporter:latest
+    deploy:
+      mode: global
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"  
+      - "--path.sysfs=/host/sys"
+      - "--collector.filesystem.ignored-mount-points"
+      - "^/(sys|proc|dev|host|etc)($$|/)"
+    networks:
+      - media
+
+  mediamtx:
+    image: matrix.local.registry:5000/mediamtx:latest
+    deploy:
+      mode: global
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    ports:
+      - target: 1935
+        published: 1935
+        mode: host
+        protocol: tcp
+
+      - target: 8554
+        published: 8554
+        mode: host
+        protocol: tcp
+
+      - target: 8888
+        published: 8888 
+        mode: host
+        protocol: tcp
+
+      - target: 8889
+        published: 8889
+        mode: host
+        protocol: tcp
+
+      - target: 8890
+        published: 8890 
+        mode: host
+        protocol: udp
+
+      - target: 8189
+        published: 8189
+        mode: host
+        protocol: udp
+
+      - target: 9997
+        published: 9997
+        mode: host
+        protocol: tcp
+
+
+    configs:
+      - source: mediamtx_config
+        target: /mediamtx.yml
+
+    networks:
+      - media
+
+  # mediamanager:
+  #   image: phadkesharanmatrixcomsec/scalable-mediamtx:latest
+  #   deploy:
+  #     replicas: 1
+  #     placement:
+  #       constraints: [node.role == manager]
+  #   ports:
+  #     - "5092:8080"
+  #   user: root
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - ~/.vsdbg:/remote_debugger:rw
+  #   networks:
+  #     - media
+
+  postgres:
+    image: matrix.local.registry:5000/postgres:latest
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: ConfigDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - media
+
+  redis:
+    image: matrix.local.registry:5000/redis:latest
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - media
+
+configs:
+  mediamtx_config:
+    file: ./mediamtx.yml
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  postgres_data:
+  redis_data:
+
+networks:
+  media:
+    driver: overlay
