@@ -23,7 +23,7 @@ public class RedisService : IRedisService
     }
 
     // Asynchronous Methods
-    public async Task<string> StringGetAsync<T>(string key)
+    public async Task<string> StringGetAsync(string key)
     {
         try
         {
@@ -32,8 +32,8 @@ public class RedisService : IRedisService
                 return string.Empty;
 
             Console.WriteLine(value);
-            return value.ToString();
-            // return JsonSerializer.Deserialize<T>(value!);
+            // return value.ToString();
+            return JsonSerializer.Deserialize<string>(value!) ?? "";
 
         }
         catch (System.Exception ex)

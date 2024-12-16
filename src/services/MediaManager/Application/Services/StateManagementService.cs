@@ -44,9 +44,17 @@ public class StateManagementService : IStateManagementService
 
         foreach (var path in allPaths)
         {
+            var destinationNode = await _redisService.StringGetAsync(RedisService.PrependNamespace(path, RedisConfiguration.NAMESPACE_GATEWAY));
+
+            if(nodes.FirstOrDefault(n => n.Id == destinationNode) != null)
+            {
+                Console.WriteLine($" Path {path}  Already has destination {destinationNode}");
+                continue;
+            }
+
             var optimalTask = await _prometheusService.GetOptimalInstance(mediamtxTasks);
 
-            var source = await _redisService.StringGetAsync<string>(path) ?? throw new Exception("Source not found for path");
+            var source = await _redisService.StringGetAsync(path) ?? throw new Exception("Source not found for path");
 
             var mediamtxbaseUrl = MediamtxService.GetMediamtxApiBaseUrl(nodes, optimalTask.NodeId);
 

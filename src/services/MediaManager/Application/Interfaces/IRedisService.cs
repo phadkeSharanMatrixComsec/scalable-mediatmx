@@ -2,7 +2,7 @@ namespace Application.Interfaces;
 
 public interface IRedisService
 {
-    Task<string> StringGetAsync<T>(string key);
+    Task<string> StringGetAsync(string key);
     Task SetAsync<T>(string key, T value, TimeSpan? expiry = null);
     Task<bool> DeleteAsync(string key);
     Task<bool> KeyExistsAsync(string key);
