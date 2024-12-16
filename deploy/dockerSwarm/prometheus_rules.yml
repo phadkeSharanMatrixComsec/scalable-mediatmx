@@ -1,0 +1,22 @@
+groups:
+- name: basic_alerts
+  rules:
+
+  # Simple Host High Memory Usage Alert
+  - alert: HostHighMemoryUsage
+    expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 30
+    for: 30s
+    labels:
+      severity: warning
+    annotations:
+      summary: "High Memory Usage on {{ $labels.instance }}"
+      description: "Memory usage is above 60% for more than 5 minutes. Current usage: {{ printf \"%.2f\" $value }}%"
+
+  # - alert: TestAlert
+  #   expr: time() - process_start_time_seconds > 30
+  #   for: 30s
+  #   labels:
+  #     severity: critical
+  #   annotations:
+  #     summary: "Test Alert"
+  #     description: "This is a test alert to verify alerting is working. Prometheus server has been running for more than 30 seconds."

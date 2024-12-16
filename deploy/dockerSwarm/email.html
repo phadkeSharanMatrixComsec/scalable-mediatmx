@@ -1,0 +1,45 @@
+{{ define "email.html" }}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .alert { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; }
+        .firing { background-color: #ffeeee; border-left: 4px solid #ff0000; }
+        .resolved { background-color: #eeffee; border-left: 4px solid #00ff00; }
+        .label { font-weight: bold; color: #666; }
+    </style>
+</head>
+<body>
+    <h2>Prometheus Alert Notification</h2>
+    <p><strong>Status:</strong> {{ .Status }}</p>
+    
+    {{ range .Alerts }}
+    <div class="alert {{ if eq .Status "firing" }}firing{{ else }}resolved{{ end }}">
+        <p><strong>Alert:</strong> {{ .Labels.alertname }}</p>
+        
+        <p><span class="label">Description:</span> {{ .Annotations.description }}</p>
+        
+        {{ if .Labels.severity }}
+        <p><span class="label">Severity:</span> {{ .Labels.severity }}</p>
+        {{ end }}
+        
+        <p><span class="label">Starts At:</span> {{ .StartsAt }}</p>
+        
+        {{ if .EndsAt }}
+        <p><span class="label">Ends At:</span> {{ .EndsAt }}</p>
+        {{ end }}
+        
+        <h4>Labels:</h4>
+        <ul>
+        {{ range $key, $value := .Labels }}
+            <li><strong>{{ $key }}:</strong> {{ $value }}</li>
+        {{ end }}
+        </ul>
+    </div>
+    {{ end }}
+    
+    <p><em>Sent by Prometheus Alertmanager</em></p>
+</body>
+</html>
+{{ end }}
