@@ -65,7 +65,7 @@ namespace Presantation
                             ClusterId = "mediamtx",
                             Destinations = new Dictionary<string, DestinationConfig>
                             {
-                                { "default", new DestinationConfig() { Address = "http://localhost:7000"} },
+                                { "default", new DestinationConfig() { Address = "http://localhost:8080",  Health = "http://localhost:8080"} },
                             },
                             LoadBalancingPolicy = "MediamtxLoadbalancingPolicy"
                         },

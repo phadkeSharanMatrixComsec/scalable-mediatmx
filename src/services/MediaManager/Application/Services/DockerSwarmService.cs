@@ -138,7 +138,10 @@ public class DockerSwarmService : IDockerSwarmService
             var service = await GetServiceByIdAsync(serviceId);
             var serviceNameMap = new Dictionary<string, string> { [serviceId] = service.Spec.Name };
 
-            return tasks.Select(t => MapToTask(t, serviceNameMap)).ToList();
+            var mapped = tasks.Select(t => MapToTask(t, serviceNameMap)).ToList();
+            // return  tasks.Select(t => MapToTask(t, serviceNameMap)).ToList();
+            
+            return mapped.Where(t => t.Status.State == "Running").ToList();
         }
         catch (Exception ex)
         {

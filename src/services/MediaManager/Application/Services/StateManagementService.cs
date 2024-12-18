@@ -14,6 +14,7 @@ public class StateManagementService : IStateManagementService
     private readonly IGatewayService _gatewayService;
 
     public string LoadBalancingPolicy = "MediamtxLoadbalancingPolicy";
+    public bool isFailoverEnabled = true;
 
     public StateManagementService(
         IRedisService redisService, IDockerSwarmService dockerSwarmService,
@@ -34,7 +35,7 @@ public class StateManagementService : IStateManagementService
         {
             Console.WriteLine(mediamtxTask.NodeId);
             var taskNode = nodes.FirstOrDefault(n => n.Id == mediamtxTask.NodeId) ?? throw new Exception("No Task Node found!");
-            _gatewayService.AddDestinationToMediamtxRoute(taskNode.Id, $"http://{taskNode.Address}:8888", LoadBalancingPolicy);
+            _gatewayService.AddDestinationToMediamtxRoute(taskNode.Id, $"http://{taskNode.Address}:8888", $"http://{taskNode.Address}:9998", LoadBalancingPolicy);
         }
     }
 
@@ -67,6 +68,10 @@ public class StateManagementService : IStateManagementService
                 optimalTask.NodeId
             );
 
+            if (isFailoverEnabled && mediamtxTasks.Count > 1)
+            {
+                await ConfigureFailover(pathWithoutNamespace, source, mediamtxTasks.Where(t => t.NodeId != optimalTask.NodeId).ToList(), nodes);
+            }
         }
     }
 
@@ -77,6 +82,11 @@ public class StateManagementService : IStateManagementService
         string mediamtxServiceId = await _dockerSwarmService.GetMediamMtxServiceId() ?? throw new Exception("Mediamtx Service not found!");
 
         var mediamtxTasks = await _dockerSwarmService.GetTasksByServiceAsync(mediamtxServiceId);
+
+        if (mediamtxTasks.Count == 0)
+        {
+            throw new Exception("No Mediamtx Tasks found");
+        }
 
         UpdateGatewayConfiguration(mediamtxTasks, activeNodes);
 
@@ -107,6 +117,18 @@ public class StateManagementService : IStateManagementService
         );
 
         return $"http://localhost:5092/{newPath}";
+    }
+
+    public async Task ConfigureFailover(string path, string source, List<DTOs.Task> mediamtxTasks, List<DTOs.Node> nodes)
+    {
+        var optimalFailover = await _prometheusService.GetOptimalInstance(mediamtxTasks);
+        var mediamtxbaseUrl = MediamtxService.GetMediamtxApiBaseUrl(nodes, optimalFailover.NodeId);
+        await _mediamtxService.AddPathAsync(path, source, mediamtxbaseUrl);
+        
+        await _redisService.SetAsync(
+            RedisService.PrependNamespace(path, RedisConfiguration.NAMESPACE_FAILOVER),
+            optimalFailover.NodeId
+        );
     }
 
 

@@ -85,6 +85,10 @@ services:
         mode: host
         protocol: tcp
 
+      - target: 9998
+        published: 9998
+        mode: host
+        protocol: tcp
 
     configs:
       - source: mediamtx_config

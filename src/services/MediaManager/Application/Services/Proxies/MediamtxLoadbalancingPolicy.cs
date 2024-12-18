@@ -1,4 +1,5 @@
 using Application.Interfaces;
+using Application.Services.Redis;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Yarp.ReverseProxy.LoadBalancing;
@@ -36,14 +37,32 @@ public class MediamtxLoadbalancingPolicy : ILoadBalancingPolicy
         else
         {
             Console.WriteLine("Cache Miss");
-            var destination = _redisService.Get<string>($"gateway:{result}");
+            var destinationId = _redisService.Get<string>(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_GATEWAY));
 
-            _memoryCache.Set(result, destination, new MemoryCacheEntryOptions
+            var destination = availableDestinations.FirstOrDefault(ds => ds.DestinationId == destinationId);
+
+            if (destination == null)
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30) // Adjust TTL as needed
+                //Failover case
+                var failoverDestinationId = _redisService.Get<string>(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_FAILOVER));
+
+                if (failoverDestinationId == null)
+                {
+                    return null;
+                }
+
+                _redisService.Set(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_GATEWAY), failoverDestinationId);
+
+                return availableDestinations.FirstOrDefault(ds => ds.DestinationId == failoverDestinationId);
+            }
+
+            _memoryCache.Set(result, destinationId, new MemoryCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(2) // Adjust TTL as needed
             });
 
-            return availableDestinations.FirstOrDefault(ds => ds.DestinationId == destination);
+            return destination;
+
         }
 
     }

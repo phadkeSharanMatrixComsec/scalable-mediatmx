@@ -12,7 +12,7 @@ public class PrometheusService : IPrometheusService
     public PrometheusService(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _httpClient.BaseAddress = new Uri("http://prometheus:9090/");
+        _httpClient.BaseAddress = new Uri("http://localhost:9090/");
     }
 
     public async Task<string> QueryAsync(string query)
@@ -70,8 +70,11 @@ public class PrometheusService : IPrometheusService
 
     public async Task<DTOs.Task> GetOptimalInstance(List<DTOs.Task> mediamtxTasks)
     {
-        Console.WriteLine("inside optimal");
-        Console.WriteLine(mediamtxTasks.ToList().Count);
+        if(mediamtxTasks.Count == 1)
+        {
+            return mediamtxTasks[0];
+        }
+
         Dictionary<double, DTOs.Task> metricsInstancePairs = [];
         double lowest = double.MaxValue;
 
