@@ -81,6 +81,7 @@ namespace Application
 
             services.AddSingleton<IRedisService, RedisService>();
             services.AddScoped<IStateManagementService, StateManagementService>();
+            services.AddScoped<IFailoverService, FailoverService>();
 
             services.AddHttpClient<IPrometheusService, PrometheusService>();
             services.AddHttpClient<IMediamtxService, MediamtxService>();

@@ -41,20 +41,20 @@ public class MediamtxLoadbalancingPolicy : ILoadBalancingPolicy
 
             var destination = availableDestinations.FirstOrDefault(ds => ds.DestinationId == destinationId);
 
-            if (destination == null)
-            {
-                //Failover case
-                var failoverDestinationId = _redisService.Get<string>(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_FAILOVER));
+            // if (destination == null)
+            // {
+            //     //Failover case
+            //     var failoverDestinationId = _redisService.Get<string>(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_FAILOVER));
 
-                if (failoverDestinationId == null)
-                {
-                    return null;
-                }
+            //     if (failoverDestinationId == null)
+            //     {
+            //         return null;
+            //     }
 
-                _redisService.Set(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_GATEWAY), failoverDestinationId);
+            //     _redisService.Set(RedisService.PrependNamespace(result, RedisConfiguration.NAMESPACE_GATEWAY), failoverDestinationId);
 
-                return availableDestinations.FirstOrDefault(ds => ds.DestinationId == failoverDestinationId);
-            }
+            //     return availableDestinations.FirstOrDefault(ds => ds.DestinationId == failoverDestinationId);
+            // }
 
             _memoryCache.Set(result, destinationId, new MemoryCacheEntryOptions
             {

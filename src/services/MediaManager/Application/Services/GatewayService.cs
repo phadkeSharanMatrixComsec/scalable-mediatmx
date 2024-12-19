@@ -28,18 +28,7 @@ public class GatewayService : IGatewayService
 
         Console.WriteLine("udpate cluster");
 
-        var updatedHealthCheck = new HealthCheckConfig
-        {
-            Active = new ActiveHealthCheckConfig
-            {
-                Enabled = true,
-                Interval = TimeSpan.FromSeconds(1), // Health check interval
-                Timeout = TimeSpan.FromSeconds(2),  // Timeout for each health check
-                Path = "/metrics"                    // Health endpoint path
-            }
-        };
-
-        var updatedCluster = cluster with { Destinations = updatedDestinations, LoadBalancingPolicy = LoadBalancingPolicy, HealthCheck = updatedHealthCheck };
+        var updatedCluster = cluster with { Destinations = updatedDestinations };
 
         _configProvider.Update(
             currentConfig.Routes,

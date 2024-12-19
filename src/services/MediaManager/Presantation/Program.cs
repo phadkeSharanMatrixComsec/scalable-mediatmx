@@ -6,6 +6,7 @@ using Infrastructure.Migrations;
 using Microsoft.OpenApi.Models;
 using StackExchange.Redis;
 using Yarp.ReverseProxy.Configuration;
+using Yarp.ReverseProxy.Health;
 using Yarp.ReverseProxy.LoadBalancing;
 
 namespace Presantation
@@ -67,10 +68,24 @@ namespace Presantation
                             {
                                 { "default", new DestinationConfig() { Address = "http://localhost:8080",  Health = "http://localhost:8080"} },
                             },
-                            LoadBalancingPolicy = "MediamtxLoadbalancingPolicy"
+                            LoadBalancingPolicy = "MediamtxLoadbalancingPolicy",
+
+                            HealthCheck = new HealthCheckConfig
+                            {
+                                Active = new ActiveHealthCheckConfig
+                                {
+                                    Enabled = true,
+                                    Interval = TimeSpan.FromSeconds(1), // Health check interval
+                                    Timeout = TimeSpan.FromSeconds(2),  // Timeout for each health check
+                                    Path = "/metrics",                    // Health endpoint path
+                                    Policy = "MediamtxHealthCheckPolicy"
+                                }
+
+                            }
                         },
                     ])
-                    .AddCustomLoadBalancingPolicy();
+                    .AddCustomLoadBalancingPolicy()
+                    .AddCustomHealthCheckPolicy();
 
 
             // builder.Services.AddSingleton<ILoadBalancingPolicy, MediamtxLoadbalancingPolicy>();
@@ -150,6 +165,15 @@ public static class ReverseProxyExtensions
     public static IReverseProxyBuilder AddCustomLoadBalancingPolicy(this IReverseProxyBuilder builder)
     {
         builder.Services.AddSingleton<ILoadBalancingPolicy, MediamtxLoadbalancingPolicy>();
+        return builder;
+    }
+}
+
+public static class HealthCheckExtensions
+{
+    public static IReverseProxyBuilder AddCustomHealthCheckPolicy(this IReverseProxyBuilder builder)
+    {
+        builder.Services.AddSingleton<IActiveHealthCheckPolicy, MediamtxHealthCheckPolicy>();
         return builder;
     }
 }
