@@ -4,6 +4,8 @@
 
 [![Docker Image CI](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/docker-image.yml/badge.svg)](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/docker-image.yml)
 
+[![.NET build](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/dotnet.yml/badge.svg)](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/dotnet.yml)
+
 ## Component Diagram
 
 <img src="docs/ComponentDiagram.png" alt="Component Diagram" width="1080" height="720">
