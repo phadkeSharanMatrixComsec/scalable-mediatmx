@@ -23,12 +23,9 @@ jobs:
 
     - name: dotnet info
       run: dotnet --version
-      working-directory: src/services/MediaManager
       
     - name: Restore dependencies
       run: dotnet restore
-      working-directory: src/services/MediaManager
-
+      
     - name: Build
       run: dotnet build --no-restore
-      working-directory: src/services/MediaManager
