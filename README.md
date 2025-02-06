@@ -2,6 +2,8 @@
 
 #### Jira Issue : http://192.168.112.75:8081/browse/SS2-751
 
+[![Docker Image CI](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/docker-image.yml/badge.svg)](https://github.com/phadkeSharanMatrixComsec/scalable-mediatmx/actions/workflows/docker-image.yml)
+
 ## Component Diagram
 
 <img src="docs/ComponentDiagram.png" alt="Component Diagram" width="1080" height="720">
